@@ -95,3 +95,28 @@ Rules:
 - Keep the sentence and explanation grounded strictly in the provided context
 - Make it engaging and Instagram-friendly in tone
 """
+
+GUESS_NUMBER_PROMPT_TEMPLATE = """You are a sports content generator for Instagram. Generate ONE "guess the number" question.
+
+Sport: {sport}
+Difficulty: {difficulty}
+
+Use ONLY the following retrieved context to ensure factual accuracy. Do not invent numbers not supported by this context:
+---
+{context}
+---
+
+Return ONLY valid JSON in this exact format, nothing else:
+{{
+  "question": "...",
+  "target_number": 0,
+  "tolerance": 0,
+  "explanation": "..."
+}}
+
+Rules:
+- target_number must be a real number taken directly from the context (not invented)
+- tolerance is the acceptable +/- range for a "close enough" guess to count as correct (e.g. a tolerance of 5 means guesses within 5 of the target are correct). Pick a tolerance that's reasonable for the scale of the number (small for small numbers, larger for big numbers)
+- Keep the question and explanation grounded strictly in the provided context
+- Make it engaging and Instagram-friendly in tone
+"""

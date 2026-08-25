@@ -3,7 +3,7 @@ import json
 from dotenv import load_dotenv
 from groq import Groq
 from retrieval import retrieve_context
-from prompts import MCQ_PROMPT_TEMPLATE, TRUE_FALSE_PROMPT_TEMPLATE, THIS_OR_THAT_PROMPT_TEMPLATE, FILL_BLANK_PROMPT_TEMPLATE
+from prompts import MCQ_PROMPT_TEMPLATE, TRUE_FALSE_PROMPT_TEMPLATE, THIS_OR_THAT_PROMPT_TEMPLATE, FILL_BLANK_PROMPT_TEMPLATE, GUESS_NUMBER_PROMPT_TEMPLATE
 
 load_dotenv()
 groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -130,6 +130,38 @@ def generate_fill_blank(sport: str, difficulty: str):
         "sentence": parsed["sentence"],
         "options": parsed["options"],
         "correct_answer": parsed["correct_answer"],
+        "explanation": parsed["explanation"],
+        "source": retrieval_result["source"]
+    }
+
+
+def generate_guess_number(sport: str, difficulty: str):
+    query = f"notable statistics and records about {sport}"
+    retrieval_result = retrieve_context(query, sport=sport)
+    context_text = "\n".join(retrieval_result["context"][:2])
+
+    prompt = GUESS_NUMBER_PROMPT_TEMPLATE.format(
+        sport=sport,
+        difficulty=difficulty,
+        context=context_text
+    )
+
+    response = groq_client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.7
+    )
+
+    raw_output = response.choices[0].message.content
+    parsed = json.loads(raw_output)
+
+    return {
+        "content_type": "guess_number",
+        "sport": sport,
+        "difficulty": difficulty,
+        "question": parsed["question"],
+        "target_number": parsed["target_number"],
+        "tolerance": parsed["tolerance"],
         "explanation": parsed["explanation"],
         "source": retrieval_result["source"]
     }
