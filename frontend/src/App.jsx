@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
+import { generateBatch } from './api'
+import ResultCard from './ResultCard'
 
 const SPORTS = ['Cricket', 'Football', 'Tennis', 'Badminton', 'Basketball']
 const DIFFICULTIES = ['Easy', 'Medium', 'Hard']
@@ -15,11 +17,33 @@ function App() {
   const [sport, setSport] = useState('Cricket')
   const [difficulty, setDifficulty] = useState('Medium')
   const [selectedTypes, setSelectedTypes] = useState(['mcq'])
+  const [loading, setLoading] = useState(false)
+  const [results, setResults] = useState(null)
+  const [error, setError] = useState(null)
 
   const toggleType = (key) => {
     setSelectedTypes((prev) =>
       prev.includes(key) ? prev.filter((t) => t !== key) : [...prev, key]
     )
+  }
+
+  const handleGenerate = async () => {
+    if (selectedTypes.length === 0) {
+      setError('Select at least one content type.')
+      return
+    }
+    setLoading(true)
+    setError(null)
+    setResults(null)
+    try {
+      const data = await generateBatch({ sport, difficulty, contentTypes: selectedTypes })
+      setResults(data)
+    } catch (err) {
+      setError('Something went wrong. Is the backend running?')
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -37,7 +61,6 @@ function App() {
           Generate quizzes, polls, and challenges for your sports content.
         </p>
 
-        {/* Sport selector */}
         <div className="mb-8">
           <label className="block text-sm font-medium text-neutral-700 mb-3">Sport</label>
           <div className="flex flex-wrap gap-2">
@@ -57,7 +80,6 @@ function App() {
           </div>
         </div>
 
-        {/* Difficulty selector */}
         <div className="mb-8">
           <label className="block text-sm font-medium text-neutral-700 mb-3">Difficulty</label>
           <div className="flex gap-2">
@@ -77,7 +99,6 @@ function App() {
           </div>
         </div>
 
-        {/* Content type selector */}
         <div className="mb-10">
           <label className="block text-sm font-medium text-neutral-700 mb-3">Content Types</label>
           <div className="flex flex-wrap gap-2">
@@ -98,10 +119,24 @@ function App() {
         </div>
 
         <button
-          className="w-full py-3 rounded-xl bg-neutral-900 text-white font-medium hover:bg-neutral-800 transition-colors duration-200"
+          onClick={handleGenerate}
+          disabled={loading}
+          className="w-full py-3 rounded-xl bg-neutral-900 text-white font-medium hover:bg-neutral-800 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Generate
+          {loading ? 'Generating...' : 'Generate'}
         </button>
+
+        {error && (
+          <p className="text-sm text-red-600 mt-4">{error}</p>
+        )}
+
+        <div className="mt-10">
+          <AnimatePresence>
+            {results && results.items.map((item, i) => (
+              <ResultCard key={i} item={item} index={i} />
+            ))}
+          </AnimatePresence>
+        </div>
       </motion.div>
     </div>
   )
