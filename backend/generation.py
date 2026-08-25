@@ -3,7 +3,7 @@ import json
 from dotenv import load_dotenv
 from groq import Groq
 from retrieval import retrieve_context
-from prompts import MCQ_PROMPT_TEMPLATE
+from prompts import MCQ_PROMPT_TEMPLATE, TRUE_FALSE_PROMPT_TEMPLATE
 
 load_dotenv()
 groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -40,6 +40,36 @@ def generate_mcq(sport: str, difficulty: str):
         "difficulty": difficulty,
         "question": parsed["question"],
         "options": parsed["options"],
+        "correct_answer": parsed["correct_answer"],
+        "explanation": parsed["explanation"],
+        "source": retrieval_result["source"]
+    }
+
+def generate_true_false(sport: str, difficulty: str):
+    query = f"interesting facts and records about {sport}"
+    retrieval_result = retrieve_context(query, sport=sport)
+    context_text = "\n".join(retrieval_result["context"][:2])
+
+    prompt = TRUE_FALSE_PROMPT_TEMPLATE.format(
+        sport=sport,
+        difficulty=difficulty,
+        context=context_text
+    )
+
+    response = groq_client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.7
+    )
+
+    raw_output = response.choices[0].message.content
+    parsed = json.loads(raw_output)
+
+    return {
+        "content_type": "true_false",
+        "sport": sport,
+        "difficulty": difficulty,
+        "statement": parsed["statement"],
         "correct_answer": parsed["correct_answer"],
         "explanation": parsed["explanation"],
         "source": retrieval_result["source"]
