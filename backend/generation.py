@@ -3,7 +3,14 @@ import json
 from dotenv import load_dotenv
 from groq import Groq
 from retrieval import retrieve_context
-from prompts import MCQ_PROMPT_TEMPLATE, TRUE_FALSE_PROMPT_TEMPLATE, THIS_OR_THAT_PROMPT_TEMPLATE, FILL_BLANK_PROMPT_TEMPLATE, GUESS_NUMBER_PROMPT_TEMPLATE
+from prompts import (
+    MCQ_PROMPT_TEMPLATE,
+    TRUE_FALSE_PROMPT_TEMPLATE,
+    THIS_OR_THAT_PROMPT_TEMPLATE,
+    FILL_BLANK_PROMPT_TEMPLATE,
+    GUESS_NUMBER_PROMPT_TEMPLATE,
+    DIFFICULTY_GUIDANCE,
+)
 
 load_dotenv()
 groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -19,6 +26,7 @@ def generate_mcq(sport: str, difficulty: str):
     prompt = MCQ_PROMPT_TEMPLATE.format(
         sport=sport,
         difficulty=difficulty,
+        difficulty_guidance=DIFFICULTY_GUIDANCE.get(difficulty, ""),
         context=context_text
     )
 
@@ -53,6 +61,7 @@ def generate_true_false(sport: str, difficulty: str):
     prompt = TRUE_FALSE_PROMPT_TEMPLATE.format(
         sport=sport,
         difficulty=difficulty,
+        difficulty_guidance=DIFFICULTY_GUIDANCE.get(difficulty, ""),
         context=context_text
     )
 
@@ -111,6 +120,7 @@ def generate_fill_blank(sport: str, difficulty: str):
     prompt = FILL_BLANK_PROMPT_TEMPLATE.format(
         sport=sport,
         difficulty=difficulty,
+        difficulty_guidance=DIFFICULTY_GUIDANCE.get(difficulty, ""),
         context=context_text
     )
 
@@ -143,6 +153,7 @@ def generate_guess_number(sport: str, difficulty: str):
     prompt = GUESS_NUMBER_PROMPT_TEMPLATE.format(
         sport=sport,
         difficulty=difficulty,
+        difficulty_guidance=DIFFICULTY_GUIDANCE.get(difficulty, ""),
         context=context_text
     )
 

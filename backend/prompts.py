@@ -1,7 +1,14 @@
+DIFFICULTY_GUIDANCE = {
+    "Easy": "Use widely-known, basic facts that a casual sports fan would know. Avoid obscure stats or dates.",
+    "Medium": "Use moderately specific facts — records, notable events, or well-known stats that require some sports knowledge.",
+    "Hard": "Use specific, detailed facts — exact numbers, dates, or lesser-known records that only serious fans would know. Make it genuinely challenging.",
+}
+
 MCQ_PROMPT_TEMPLATE = """You are a sports content generator for Instagram. Generate ONE multiple-choice question.
 
 Sport: {sport}
 Difficulty: {difficulty}
+Difficulty guidance: {difficulty_guidance}
 
 Use ONLY the following retrieved context to ensure factual accuracy. Do not invent facts not supported by this context:
 ---
@@ -28,6 +35,7 @@ TRUE_FALSE_PROMPT_TEMPLATE = """You are a sports content generator for Instagram
 
 Sport: {sport}
 Difficulty: {difficulty}
+Difficulty guidance: {difficulty_guidance}
 
 Use ONLY the following retrieved context to ensure factual accuracy. Do not invent facts not supported by this context:
 ---
@@ -74,6 +82,7 @@ FILL_BLANK_PROMPT_TEMPLATE = """You are a sports content generator for Instagram
 
 Sport: {sport}
 Difficulty: {difficulty}
+Difficulty guidance: {difficulty_guidance}
 
 Use ONLY the following retrieved context to ensure factual accuracy. Do not invent facts not supported by this context:
 ---
@@ -100,6 +109,7 @@ GUESS_NUMBER_PROMPT_TEMPLATE = """You are a sports content generator for Instagr
 
 Sport: {sport}
 Difficulty: {difficulty}
+Difficulty guidance: {difficulty_guidance}
 
 Use ONLY the following retrieved context to ensure factual accuracy. Do not invent numbers not supported by this context:
 ---
