@@ -46,3 +46,19 @@ class GuessNumberItem(BaseModel):
     target_number: float
     tolerance: float
     explanation: str
+
+from typing import Union
+
+GeneratedItem = Union[MCQItem, TrueFalseItem, ThisOrThatItem, FillInBlankItem, GuessNumberItem]
+
+
+class BatchGenerateRequest(BaseModel):
+    sport: str
+    difficulty: Literal["Easy", "Medium", "Hard"] = "Medium"
+    content_types: list[Literal["mcq", "true_false", "this_or_that", "fill_blank", "guess_number"]]
+    batch_size: int = Field(default=5, ge=4, le=5)
+
+
+class BatchGenerateResponse(BaseModel):
+    items: list[dict]  # each dict matches one of the 5 schemas above
+    sources_used: list[str]

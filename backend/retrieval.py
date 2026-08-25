@@ -37,8 +37,13 @@ def retrieve_context(query: str, sport: str = None, max_results: int = 3):
             "query_used": search_query
         }
     else:
-        results = chroma_collection.query(query_texts=[query], n_results=max_results)
-        context_chunks = results["documents"][0] if results["documents"] else []
+        # Pull a larger pool of semantically relevant facts, then randomly sample
+        # from within that pool so repeated calls don't always return the same top fact.
+        pool_size = min(10, chroma_collection.count())
+        results = chroma_collection.query(query_texts=[query], n_results=pool_size)
+        all_docs = results["documents"][0] if results["documents"] else []
+        import random
+        context_chunks = random.sample(all_docs, min(max_results, len(all_docs))) if all_docs else []
         return {
             "source": "vector_db",
             "context": context_chunks,
