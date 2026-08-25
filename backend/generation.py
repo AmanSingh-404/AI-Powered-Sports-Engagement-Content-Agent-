@@ -3,7 +3,7 @@ import json
 from dotenv import load_dotenv
 from groq import Groq
 from retrieval import retrieve_context
-from prompts import MCQ_PROMPT_TEMPLATE, TRUE_FALSE_PROMPT_TEMPLATE
+from prompts import MCQ_PROMPT_TEMPLATE, TRUE_FALSE_PROMPT_TEMPLATE, THIS_OR_THAT_PROMPT_TEMPLATE
 
 load_dotenv()
 groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -72,5 +72,33 @@ def generate_true_false(sport: str, difficulty: str):
         "statement": parsed["statement"],
         "correct_answer": parsed["correct_answer"],
         "explanation": parsed["explanation"],
+        "source": retrieval_result["source"]
+    }
+
+def generate_this_or_that(sport: str):
+    query = f"popular players and rivalries in {sport}"
+    retrieval_result = retrieve_context(query, sport=sport)
+    context_text = "\n".join(retrieval_result["context"][:2])
+
+    prompt = THIS_OR_THAT_PROMPT_TEMPLATE.format(
+        sport=sport,
+        context=context_text
+    )
+
+    response = groq_client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.9  # higher creativity since it's opinion-based
+    )
+
+    raw_output = response.choices[0].message.content
+    parsed = json.loads(raw_output)
+
+    return {
+        "content_type": "this_or_that",
+        "sport": sport,
+        "prompt": parsed["prompt"],
+        "options": parsed["options"],
+        "is_opinion_based": True,
         "source": retrieval_result["source"]
     }

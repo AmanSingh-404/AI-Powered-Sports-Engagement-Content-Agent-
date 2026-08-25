@@ -47,3 +47,25 @@ Rules:
 - Keep the statement and explanation grounded strictly in the provided context
 - Make it engaging and Instagram-friendly in tone
 """
+
+
+THIS_OR_THAT_PROMPT_TEMPLATE = """You are a sports content generator for Instagram. Generate ONE "this-or-that" opinion poll — a fun debate-style question with NO objectively correct answer.
+
+Sport: {sport}
+
+Use the following context for inspiration only (players, teams, styles relevant to this sport) — this is NOT meant to be fact-checked, it's for engagement:
+---
+{context}
+---
+
+Return ONLY valid JSON in this exact format, nothing else:
+{{
+  "prompt": "...",
+  "options": ["...", "..."]
+}}
+
+Rules:
+- Exactly 2 options
+- This must be a genuine matter of opinion (e.g. comparing two players/styles/teams) — not a factual question
+- Make it fun, debate-sparking, and Instagram-friendly in tone
+"""
