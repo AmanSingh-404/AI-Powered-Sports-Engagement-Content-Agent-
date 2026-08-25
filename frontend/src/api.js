@@ -2,8 +2,8 @@ import axios from 'axios'
 
 const API_BASE = 'http://127.0.0.1:8001'
 
-export async function generateBatch({ sport, difficulty, contentTypes, batchSize = 5 }) {
-  const params = new URLSearchParams({ sport, difficulty, batch_size: batchSize })
+export async function generateBatch({ sport, difficulty, contentTypes, batchSize = 5, trending = false }) {
+  const params = new URLSearchParams({ sport, difficulty, batch_size: batchSize, trending })
   const response = await axios.post(
     `${API_BASE}/generate-batch?${params.toString()}`,
     contentTypes

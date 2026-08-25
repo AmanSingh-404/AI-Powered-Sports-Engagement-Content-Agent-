@@ -17,6 +17,7 @@ function App() {
   const [sport, setSport] = useState('Cricket')
   const [difficulty, setDifficulty] = useState('Medium')
   const [selectedTypes, setSelectedTypes] = useState(['mcq'])
+  const [trending, setTrending] = useState(false)
   const [loading, setLoading] = useState(false)
   const [results, setResults] = useState(null)
   const [error, setError] = useState(null)
@@ -36,7 +37,7 @@ function App() {
     setError(null)
     setResults(null)
     try {
-      const data = await generateBatch({ sport, difficulty, contentTypes: selectedTypes })
+      const data = await generateBatch({ sport, difficulty, contentTypes: selectedTypes, trending })
       setResults(data)
     } catch (err) {
       setError('Something went wrong. Is the backend running?')
@@ -116,6 +117,25 @@ function App() {
               </button>
             ))}
           </div>
+        </div>
+
+                <div className="mb-8 flex items-center justify-between bg-white rounded-xl border border-neutral-200 px-4 py-3">
+          <div>
+            <p className="text-sm font-medium text-neutral-900">Trending Now</p>
+            <p className="text-xs text-neutral-500">Pull content from this week's actual sports news</p>
+          </div>
+          <button
+            onClick={() => setTrending(!trending)}
+            className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${
+              trending ? 'bg-neutral-900' : 'bg-neutral-200'
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${
+                trending ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
         </div>
 
         <button
