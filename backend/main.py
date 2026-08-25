@@ -19,9 +19,9 @@ def read_root():
 
 
 @app.post("/generate-batch")
-def generate_batch_endpoint(sport: str, difficulty: str, content_types: list[str], batch_size: int = 5):
+def generate_batch_endpoint(sport: str, difficulty: str, content_types: list[str], batch_size: int = 5, trending: bool = False):
     try:
-        result = generate_batch(sport, difficulty, content_types, batch_size)
+        result = generate_batch(sport, difficulty, content_types, batch_size, trending=trending)
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

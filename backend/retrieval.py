@@ -22,12 +22,12 @@ def needs_fresh_search(query: str) -> bool:
     return any(keyword in query_lower for keyword in FRESH_KEYWORDS)
 
 
-def retrieve_context(query: str, sport: str = None, max_results: int = 3):
+def retrieve_context(query: str, sport: str = None, max_results: int = 3, force_web_search: bool = False):
     """
     Routes a query to either Tavily (fresh) or ChromaDB (stable).
     Returns a dict with the retrieved text and which source was used.
     """
-    if needs_fresh_search(query):
+    if force_web_search or needs_fresh_search(query):
         search_query = f"{sport} {query}" if sport else query
         response = tavily_client.search(search_query, max_results=max_results)
         context_chunks = [r["content"] for r in response["results"] if "content" in r]

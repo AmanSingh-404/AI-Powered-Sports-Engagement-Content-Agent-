@@ -16,10 +16,10 @@ load_dotenv()
 groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 
-def generate_mcq(sport: str, difficulty: str):
+def generate_mcq(sport: str, difficulty: str, trending: bool = False):
     # Step A: retrieve context
     query = f"interesting facts and records about {sport}"
-    retrieval_result = retrieve_context(query, sport=sport)
+    retrieval_result = retrieve_context(query, sport=sport, force_web_search=trending)
     context_text = "\n".join(retrieval_result["context"][:2])  # keep it short
 
     # Step B: build the prompt
@@ -53,9 +53,9 @@ def generate_mcq(sport: str, difficulty: str):
         "source": retrieval_result["source"]
     }
 
-def generate_true_false(sport: str, difficulty: str):
+def generate_true_false(sport: str, difficulty: str, trending: bool = False):
     query = f"interesting facts and records about {sport}"
-    retrieval_result = retrieve_context(query, sport=sport)
+    retrieval_result = retrieve_context(query, sport=sport, force_web_search=trending)
     context_text = "\n".join(retrieval_result["context"][:2])
 
     prompt = TRUE_FALSE_PROMPT_TEMPLATE.format(
@@ -84,9 +84,9 @@ def generate_true_false(sport: str, difficulty: str):
         "source": retrieval_result["source"]
     }
 
-def generate_this_or_that(sport: str):
+def generate_this_or_that(sport: str, trending: bool = False):
     query = f"popular players and rivalries in {sport}"
-    retrieval_result = retrieve_context(query, sport=sport)
+    retrieval_result = retrieve_context(query, sport=sport, force_web_search=trending)
     context_text = "\n".join(retrieval_result["context"][:2])
 
     prompt = THIS_OR_THAT_PROMPT_TEMPLATE.format(
@@ -112,9 +112,9 @@ def generate_this_or_that(sport: str):
         "source": retrieval_result["source"]
     }
 
-def generate_fill_blank(sport: str, difficulty: str):
+def generate_fill_blank(sport: str, difficulty: str, trending: bool = False):
     query = f"interesting facts and records about {sport}"
-    retrieval_result = retrieve_context(query, sport=sport)
+    retrieval_result = retrieve_context(query, sport=sport, force_web_search=trending)
     context_text = "\n".join(retrieval_result["context"][:2])
 
     prompt = FILL_BLANK_PROMPT_TEMPLATE.format(
@@ -145,9 +145,9 @@ def generate_fill_blank(sport: str, difficulty: str):
     }
 
 
-def generate_guess_number(sport: str, difficulty: str):
+def generate_guess_number(sport: str, difficulty: str, trending: bool = False):
     query = f"notable statistics and records about {sport}"
-    retrieval_result = retrieve_context(query, sport=sport)
+    retrieval_result = retrieve_context(query, sport=sport, force_web_search=trending)
     context_text = "\n".join(retrieval_result["context"][:2])
 
     prompt = GUESS_NUMBER_PROMPT_TEMPLATE.format(

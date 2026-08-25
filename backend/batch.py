@@ -17,13 +17,13 @@ def _get_question_text(item: dict) -> str:
     return item.get("question") or item.get("statement") or item.get("prompt") or item.get("sentence") or ""
 
 
-def _generate_one(content_type: str, sport: str, difficulty: str, max_retries: int = 2):
+def _generate_one(content_type: str, sport: str, difficulty: str, max_retries: int = 2, trending: bool = False):
     generators = {
-        "mcq": lambda: generate_mcq(sport, difficulty),
-        "true_false": lambda: generate_true_false(sport, difficulty),
-        "this_or_that": lambda: generate_this_or_that(sport),
-        "fill_blank": lambda: generate_fill_blank(sport, difficulty),
-        "guess_number": lambda: generate_guess_number(sport, difficulty),
+        "mcq": lambda: generate_mcq(sport, difficulty, trending=trending),
+        "true_false": lambda: generate_true_false(sport, difficulty, trending=trending),
+        "this_or_that": lambda: generate_this_or_that(sport, trending=trending),
+        "fill_blank": lambda: generate_fill_blank(sport, difficulty, trending=trending),
+        "guess_number": lambda: generate_guess_number(sport, difficulty, trending=trending),
     }
 
     if content_type not in generators:
@@ -42,7 +42,7 @@ def _generate_one(content_type: str, sport: str, difficulty: str, max_retries: i
     return item
 
 
-def generate_batch(sport: str, difficulty: str, content_types: list[str], batch_size: int = 5):
+def generate_batch(sport: str, difficulty: str, content_types: list[str], batch_size: int = 5, trending: bool = False):
     """
     Generates a batch of items. If content_types has multiple types, mixes them
     randomly across the batch. If it has one type, repeats that type.
@@ -52,7 +52,7 @@ def generate_batch(sport: str, difficulty: str, content_types: list[str], batch_
 
     for i in range(batch_size):
         content_type = random.choice(content_types)
-        item = _generate_one(content_type, sport, difficulty)
+        item = _generate_one(content_type, sport, difficulty, trending=trending)
         sources_used.add(item["source"])
         items.append(item)
 
