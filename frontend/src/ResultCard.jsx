@@ -1,5 +1,22 @@
 import { motion } from 'framer-motion'
 
+function formatForInstagram(item) {
+  switch (item.content_type) {
+    case 'mcq':
+      return `${item.question}\n\nA) ${item.options[0]}\nB) ${item.options[1]}\nC) ${item.options[2]}\nD) ${item.options[3]}\n\n#${item.sport}Quiz`
+    case 'true_false':
+      return `${item.statement}\n\nTrue or False? 🤔\n\n#${item.sport}Trivia`
+    case 'this_or_that':
+      return `${item.prompt}\n\n${item.options[0]} 🆚 ${item.options[1]}\n\nDrop your pick below! 👇`
+    case 'fill_blank':
+      return `${item.sentence}\n\nA) ${item.options[0]}\nB) ${item.options[1]}\nC) ${item.options[2]}\nD) ${item.options[3]}\n\n#FillInTheBlank`
+    case 'guess_number':
+      return `${item.question}\n\nDrop your guess below! 🔢\n\n#${item.sport}Challenge`
+    default:
+      return ''
+  }
+}
+
 function ResultCard({ item, index }) {
   return (
     <motion.div
@@ -8,13 +25,21 @@ function ResultCard({ item, index }) {
       transition={{ duration: 0.4, delay: index * 0.08, ease: 'easeOut' }}
       className="bg-white rounded-2xl border border-neutral-200 p-6 mb-4"
     >
-      <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
         <span className="text-xs font-medium uppercase tracking-wide text-neutral-400">
           {item.content_type.replace('_', ' ')}
         </span>
-        <span className="text-xs px-2 py-1 rounded-full bg-neutral-100 text-neutral-500">
+                <span className="text-xs px-2 py-1 rounded-full bg-neutral-100 text-neutral-500">
           {item.source === 'web_search' ? 'Web Search' : 'Knowledge Base'}
         </span>
+        </div>
+        <button
+          onClick={() => navigator.clipboard.writeText(formatForInstagram(item))}
+          className="text-xs px-3 py-1 rounded-full bg-neutral-900 text-white hover:bg-neutral-700 transition-colors duration-200"
+        >
+          Copy for IG
+        </button>
       </div>
 
       {/* MCQ / Fill in the Blank */}
