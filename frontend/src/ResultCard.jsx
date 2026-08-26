@@ -1,4 +1,16 @@
 import { motion } from 'framer-motion'
+import {
+  ListChecks, CircleHelp, SplitSquareHorizontal, TextCursorInput, Hash,
+  Globe, Database, Check
+} from 'lucide-react'
+
+const TYPE_META = {
+  mcq: { icon: ListChecks, label: 'Multiple Choice' },
+  true_false: { icon: CircleHelp, label: 'True / False' },
+  this_or_that: { icon: SplitSquareHorizontal, label: 'This or That' },
+  fill_blank: { icon: TextCursorInput, label: 'Fill in the Blank' },
+  guess_number: { icon: Hash, label: 'Guess the Number' },
+}
 
 function formatForInstagram(item) {
   switch (item.content_type) {
@@ -18,59 +30,65 @@ function formatForInstagram(item) {
 }
 
 function ResultCard({ item, index }) {
+  const meta = TYPE_META[item.content_type]
+  const SourceIcon = item.source === 'web_search' ? Globe : Database
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.08, ease: 'easeOut' }}
-      className="bg-white rounded-2xl border border-neutral-200 p-6 mb-4"
+      transition={{ duration: 0.4, delay: index * 0.06, ease: 'easeOut' }}
+      className="bg-white rounded-2xl border border-neutral-200 p-6 mb-4 hover:shadow-md hover:border-neutral-300 transition-all duration-200"
     >
-            <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-neutral-400">
-          {item.content_type.replace('_', ' ')}
-        </span>
-                <span className="text-xs px-2 py-1 rounded-full bg-neutral-100 text-neutral-500">
-          {item.source === 'web_search' ? 'Web Search' : 'Knowledge Base'}
-        </span>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-1.5 text-neutral-400">
+          <meta.icon size={13} />
+          <span className="text-xs font-medium uppercase tracking-wide">
+            {meta.label}
+          </span>
         </div>
-        <button
-          onClick={() => navigator.clipboard.writeText(formatForInstagram(item))}
-          className="text-xs px-3 py-1 rounded-full bg-neutral-900 text-white hover:bg-neutral-700 transition-colors duration-200"
-        >
-          Copy for IG
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-neutral-100 text-neutral-500">
+            <SourceIcon size={11} />
+            {item.source === 'web_search' ? 'Web' : 'Knowledge Base'}
+          </span>
+          <button
+            onClick={() => navigator.clipboard.writeText(formatForInstagram(item))}
+            className="text-xs px-3 py-1 rounded-full bg-neutral-900 text-white hover:bg-neutral-700 transition-colors duration-200"
+          >
+            Copy for IG
+          </button>
+        </div>
       </div>
 
-      {/* MCQ / Fill in the Blank */}
       {(item.content_type === 'mcq' || item.content_type === 'fill_blank') && (
         <>
-          <p className="text-lg font-medium text-neutral-900 mb-3">
+          <p className="text-base font-medium text-neutral-900 mb-4 leading-snug">
             {item.question || item.sentence}
           </p>
-          <div className="grid grid-cols-2 gap-2 mb-3">
+          <div className="grid grid-cols-2 gap-2 mb-4">
             {item.options.map((opt) => (
               <div
                 key={opt}
-                className={`px-3 py-2 rounded-lg text-sm border ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm border ${
                   opt === item.correct_answer
                     ? 'bg-green-50 border-green-300 text-green-800 font-medium'
                     : 'bg-neutral-50 border-neutral-200 text-neutral-600'
                 }`}
               >
-                {opt}
+                {opt === item.correct_answer && <Check size={13} className="shrink-0" />}
+                <span className="truncate">{opt}</span>
               </div>
             ))}
           </div>
-          <p className="text-sm text-neutral-500">{item.explanation}</p>
+          <p className="text-sm text-neutral-500 leading-relaxed">{item.explanation}</p>
         </>
       )}
 
-      {/* True / False */}
       {item.content_type === 'true_false' && (
         <>
-          <p className="text-lg font-medium text-neutral-900 mb-3">{item.statement}</p>
-          <div className="mb-3">
+          <p className="text-base font-medium text-neutral-900 mb-4 leading-snug">{item.statement}</p>
+          <div className="mb-4">
             <span
               className={`px-3 py-1 rounded-full text-sm font-medium ${
                 item.correct_answer
@@ -81,14 +99,13 @@ function ResultCard({ item, index }) {
               {item.correct_answer ? 'True' : 'False'}
             </span>
           </div>
-          <p className="text-sm text-neutral-500">{item.explanation}</p>
+          <p className="text-sm text-neutral-500 leading-relaxed">{item.explanation}</p>
         </>
       )}
 
-      {/* This or That */}
       {item.content_type === 'this_or_that' && (
         <>
-          <p className="text-lg font-medium text-neutral-900 mb-3">{item.prompt}</p>
+          <p className="text-base font-medium text-neutral-900 mb-4 leading-snug">{item.prompt}</p>
           <div className="flex gap-3">
             {item.options.map((opt) => (
               <div
@@ -103,16 +120,15 @@ function ResultCard({ item, index }) {
         </>
       )}
 
-      {/* Guess the Number */}
       {item.content_type === 'guess_number' && (
         <>
-          <p className="text-lg font-medium text-neutral-900 mb-3">{item.question}</p>
-          <div className="mb-3">
+          <p className="text-base font-medium text-neutral-900 mb-4 leading-snug">{item.question}</p>
+          <div className="mb-4">
             <span className="px-3 py-1 rounded-full text-sm font-medium bg-neutral-100 text-neutral-700">
               Target: {item.target_number} (±{item.tolerance})
             </span>
           </div>
-          <p className="text-sm text-neutral-500">{item.explanation}</p>
+          <p className="text-sm text-neutral-500 leading-relaxed">{item.explanation}</p>
         </>
       )}
     </motion.div>
