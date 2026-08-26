@@ -4,12 +4,6 @@ import chromadb
 def seed_database():
     client = chromadb.PersistentClient(path="./chroma_db")
 
-    # Delete existing collection if present, so re-seeding gives a clean slate
-    try:
-        client.delete_collection(name="stable_sports_facts")
-    except Exception:
-        pass
-
     collection = client.get_or_create_collection(name="stable_sports_facts")
 
     sample_facts = [
@@ -44,12 +38,11 @@ def seed_database():
         {"id": "bas_4", "text": "A basketball hoop is set at a standard height of 10 feet (3.05 meters) above the court.", "sport": "Basketball"},
     ]
 
-    collection.add(
+    collection.upsert(
         documents=[f["text"] for f in sample_facts],
         metadatas=[{"sport": f["sport"]} for f in sample_facts],
         ids=[f["id"] for f in sample_facts]
     )
-
     print(f"Seeded {len(sample_facts)} facts into ChromaDB collection 'stable_sports_facts'")
     print("Collection count:", collection.count())
 
