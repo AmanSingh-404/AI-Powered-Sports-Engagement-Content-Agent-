@@ -1,8 +1,14 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from batch import generate_batch, _generate_one
+from seed_chroma import seed_database
 
 app = FastAPI()
+
+
+@app.on_event("startup")
+def startup_seed():
+    seed_database()
 
 # Allow the React frontend (running on a different port) to call this API
 app.add_middleware(
