@@ -3,6 +3,8 @@ from dotenv import load_dotenv
 from tavily import TavilyClient
 import chromadb
 
+_used_facts = set()
+
 load_dotenv()
 
 tavily_client = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
@@ -38,8 +40,8 @@ def retrieve_context(query: str, sport: str = None, max_results: int = 3, force_
         }
     else:
         # Pull a larger pool of semantically relevant facts, filtered by sport via
-        # ChromaDB metadata, then randomly sample within that pool for variety.
-        pool_size = min(10, chroma_collection.count())
+        # ChromaDB metadata, then prefer facts not yet used this session for variety.
+        pool_size = min(15, chroma_collection.count())
         where_filter = {"sport": sport} if sport else None
         results = chroma_collection.query(
             query_texts=[query],
@@ -47,8 +49,14 @@ def retrieve_context(query: str, sport: str = None, max_results: int = 3, force_
             where=where_filter
         )
         all_docs = results["documents"][0] if results["documents"] else []
+
         import random
-        context_chunks = random.sample(all_docs, min(max_results, len(all_docs))) if all_docs else []
+        unused_docs = [d for d in all_docs if d not in _used_facts]
+        pool = unused_docs if unused_docs else all_docs  # fall back to reuse only if we've exhausted everything
+
+        context_chunks = random.sample(pool, min(max_results, len(pool))) if pool else []
+        for chunk in context_chunks:
+            _used_facts.add(chunk)
         return {
             "source": "vector_db",
             "context": context_chunks,
