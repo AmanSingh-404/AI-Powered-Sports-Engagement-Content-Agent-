@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE = 'http://127.0.0.1:8001'
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8001'
 
 export async function generateBatch({ sport, difficulty, contentTypes, batchSize = 5, trending = false }) {
   const params = new URLSearchParams({ sport, difficulty, batch_size: batchSize, trending })
